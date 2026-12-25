@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Psychrometric Calculator | Chemical Engineering | Mhassan Abbas</title><link rel="icon" href="data:,"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f9fc;--fg:#1a2233;--card:#fff;--bd:#cfd8e3;--grid:#d5dde8;--acc:#d33}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--fg:#e6ebf2;--card:#1b212b;--bd:#37414f;--grid:#2c3442;--acc:#ff6b6b}}
+:root[data-theme="dark"]{--bg:#12161d;--fg:#e6ebf2;--card:#1b212b;--bd:#37414f;--grid:#2c3442;--acc:#ff6b6b}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:12px}
+h1{font-size:1.15rem;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+label{display:flex;flex-direction:column;font-size:.8rem;gap:3px;flex:1;min-width:110px}
+input,select{font:inherit;padding:7px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg)}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.res div{border:1px solid var(--bd);border-radius:6px;padding:6px;font-size:.78rem}
+.res b{display:block;font-size:1rem;direction:ltr;text-align:right}
+canvas{width:100%;display:block;direction:ltr;touch-action:none;border-radius:6px}
+small{opacity:.7}
+.hero{background:linear-gradient(135deg,#0f3d6e,#1f7fc4 60%,#2bb5a0);color:#fff;border-radius:14px;padding:18px 16px;margin-bottom:12px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;left:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.1)}
+.hero .badge{display:inline-block;font-size:.72rem;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.hero h1{font-size:1.6rem;margin:0 0 4px;color:#fff}
+.hero p{margin:0;font-size:.85rem;opacity:.92}
+.hero .name{font-size:1.05rem;font-weight:700;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.3)}
+footer{text-align:center;font-size:.78rem;opacity:.7;padding:8px 0 4px}
+.hero{background:linear-gradient(135deg,#071a2f,#0b3a5b 55%,#0e7c86);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 28px rgba(7,26,47,.3);padding:20px 16px}
+.hero:after{display:none}
+.hero .badge{background:rgba(94,234,212,.16);color:#5eead4;letter-spacing:.3px;direction:ltr}
+.hero h1{font-size:1.45rem;line-height:1.4}
+.mol{position:absolute;left:6px;top:6px;width:120px;opacity:.22;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font-size:.72rem;padding:4px 10px;border-radius:99px;border:1px solid rgba(94,234,212,.45);color:#c8fff5}
+.hero .name{border-top:1px solid rgba(255,255,255,.25);color:#fff}
+.card{border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.res div{border-radius:10px;border-inline-start:3px solid #0e9aa7}
+.res b{color:#0e9aa7}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.tabs button{flex:1;white-space:nowrap;font:inherit;font-size:.85rem;padding:9px 12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px}.tabs button.on{background:#0e7c86;color:#fff;border-color:#0e7c86}
+.sh{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}.sh span{background:#dff3f5;color:#0e7c86;border-radius:8px;padding:4px 8px;font-family:monospace}
+.tb{display:flex;gap:6px;margin-bottom:8px;direction:ltr}.tb button{width:40px;height:34px;font-size:1.1rem;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px}
+#wrap{overflow:auto;border:1px solid var(--bd);border-radius:8px}
+.lg{margin-top:8px}.lg span{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;margin:3px 10px 3px 0}.lg i{width:18px;height:4px;border-radius:2px;display:inline-block}
+section p,section li{font-size:.88rem;line-height:1.9;margin:4px 0}section h2{font-size:1rem;margin:0 0 6px;color:#0e7c86}section ul,section ol{padding-inline-start:20px;margin:4px 0}
+.eq{direction:ltr;text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-family:monospace;font-size:.78rem;margin:6px 0;overflow-x:auto;white-space:pre}
+.ar{display:revert}.en{display:none}body.xen .ar{display:none}body.xen .en{display:revert}
+.lang{position:absolute;top:10px;right:10px;z-index:2;font:inherit;font-size:.78rem;font-weight:700;padding:5px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.15);color:#fff;direction:ltr}
+.sh b{font-weight:700}
+:root{--bg:#f1f0ff;--grid:#dcdaf5}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.card{background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(8px)}
+.hero{background:linear-gradient(120deg,#1e1b4b,#4338ca,#0891b2,#4338ca);background-size:250% 250%;animation:gm 14s ease infinite;border-color:rgba(167,139,250,.35);box-shadow:0 10px 30px rgba(67,56,202,.35)}
+@keyframes gm{50%{background-position:100% 50%}}
+.hero .badge{background:rgba(34,211,238,.18);color:#67e8f9}
+.chips span{border-color:rgba(103,232,249,.5);color:#cffafe}
+.tabs button.on{background:#6d5efc;border-color:#6d5efc}
+.sh span{background:#ece9ff;color:#5b4ae6}
+section h2{color:#6d5efc}
+.res div{border-inline-start-color:#6d5efc}.res b{color:#5b4ae6}
+.prev{background:linear-gradient(160deg,#0f172a,#1e1b4b);border-radius:18px;color:#e0e7ff;overflow:hidden;margin-bottom:14px;border:1px solid rgba(129,140,248,.35)}
+.prev canvas{height:120px;border-radius:0}
+.pvf{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid rgba(255,255,255,.12);font-size:.85rem}
+.pvf code{margin-inline-start:auto;font-family:monospace;color:#67e8f9;direction:ltr}
+.dot{width:9px;height:9px;border-radius:50%;background:#22d3ee;box-shadow:0 0 10px #22d3ee;animation:pl 1.6s infinite}@keyframes pl{50%{opacity:.35}}
+.eyebrow{color:#5b4ae6;font-weight:700;font-size:.9rem;margin:6px 0}
+.big{font-size:1.7rem;font-weight:800;line-height:1.3;margin:4px 0 8px}
+.chip{display:inline-block;border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-family:monospace;font-size:.82rem;margin:6px 0 12px;background:var(--card);direction:ltr}
+.fld{margin-top:12px}.fld label{margin-bottom:6px}
+.iw{position:relative}.iw input{width:100%;box-sizing:border-box;padding-inline-end:64px;font-size:1.05rem}
+.iw em{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);opacity:.6;font-style:normal;direction:ltr;font-size:.85rem}
+.fld select{width:100%}
+.go{width:100%;font:inherit;font-weight:700;padding:14px;border:0;border-radius:12px;color:#fff;background:linear-gradient(90deg,#6d5efc,#0891b2);margin-top:14px;font-size:1rem;box-shadow:0 6px 18px rgba(109,94,252,.4)}
+.go:active{transform:scale(.98)}
+.err{color:#e11d48;font-size:.85rem;min-height:1.2em;margin-top:8px}
+html{scroll-behavior:smooth}
+body,input,select,button{font-family:'Montserrat',system-ui,Segoe UI,Roboto,sans-serif;font-weight:500;letter-spacing:.1px}
+h1,h2,.big,.eyebrow,.sh,.go,b,.hero .name,.tabs button{font-weight:800}
+.hero h1{font-size:1.3rem;font-weight:900;line-height:1.35}
+.big{font-size:1.6rem;font-weight:900}
+section h2{font-size:1.05rem;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+.tabs{position:sticky;top:0;z-index:5;padding:8px 0;margin-bottom:12px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(8px)}
+.tabs button.on{background:var(--card);color:var(--fg);border-color:var(--bd)}
+section{margin-bottom:28px;scroll-margin-top:60px}
+.res b{text-align:left;font-weight:800}
+.prob{font-weight:600;line-height:1.7}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.steps button{flex:1;min-width:110px;font:inherit;font-weight:700;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px}.steps button.on{background:#6d5efc;color:#fff;border-color:#6d5efc}
+.stepbox{background:var(--bg);border:1px solid var(--bd);border-left:4px solid #6d5efc;border-radius:10px;padding:10px 12px;font-size:.88rem;line-height:1.7;min-height:76px}
+.tbl{width:100%;border-collapse:collapse;font-size:.76rem}.tbl th,.tbl td{border-bottom:1px solid var(--bd);padding:7px 5px;text-align:left}.tbl th{color:#6d5efc}
+.opt{display:grid;gap:8px;margin:10px 0}.opt button{font:inherit;font-weight:700;padding:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;text-align:left}.opt button.ok{background:#16a34a;color:#fff;border-color:#16a34a}.opt button.no{background:#dc2626;color:#fff;border-color:#dc2626}
+.bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6d5efc,#22d3ee);transition:width .4s}
+.fbk{border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.86rem;line-height:1.7}.fbk.good{background:rgba(22,163,74,.14);border:1px solid #16a34a}.fbk.bad{background:rgba(220,38,38,.12);border:1px solid #dc2626}
+.qn{font-size:.78rem;opacity:.7;margin:0}
+</style></head><body class='xen'><canvas id='bg'></canvas>
+<header class="hero"><svg class="mol" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="3"><polygon points="50,5 90,27 90,73 50,95 10,73 10,27"/><circle cx="50" cy="50" r="22"/><line x1="90" y1="27" x2="98" y2="22"/><line x1="10" y1="73" x2="2" y2="78"/></svg><span class="badge">⚗️ Chemical Engineering · Psychrometrics</span><h1><span class='ar'>الحاسبة السايكرومترية للهندسة الكيميائية</span><span class='en'>Psychrometric Calculator for Chemical Engineering</span></h1><p><span class='ar'>أداة تفاعلية لتحليل الهواء الرطب في العمليات الصناعية: حدّد حالة الهواء على المخطط واحصل فوراً على كل الخصائص الثرموديناميكية.</span><span class='en'>An interactive tool for analysing moist air in industrial processes: pick an air state on the chart and instantly get all its thermodynamic properties.</span></p><div class="chips"><span class='ar'>التجفيف</span><span class='ar'>أبراج التبريد</span><span class='ar'>الترطيب</span><span class='ar'>إزالة الرطوبة</span><span class='ar'>التكييف الصناعي</span><span class='en'>Drying</span><span class='en'>Cooling towers</span><span class='en'>Humidification</span><span class='en'>Dehumidification</span><span class='en'>Industrial HVAC</span></div><div class="name"><span class='ar'>إعداد وتصميم: محسن عباس · الهندسة الكيميائية</span><span class='en'>Prepared & designed by: Mhassan Abbas · Chemical Engineering</span></div></header>
+<nav class='tabs'><button onclick='tab(0)'>🏠 <span class='ar'>الرئيسية</span><span class='en'>Home</span></button><button onclick='tab(1)'>🧮 <span class='ar'>الحاسبة</span><span class='en'>Calculator</span></button><button onclick='tab(2)'>📖 <span class='ar'>شرح المخطط</span><span class='en'>Chart guide</span></button><button onclick='tab(3)'>∑ <span class='ar'>المعادلات</span><span class='en'>Equations</span></button><button onclick='tab(4)'>🏭 <span class='ar'>التطبيقات</span><span class='en'>Applications</span></button><button onclick='tab(5)'>✍️ Example 1.22</button><button onclick='tab(6)'>🧠 Quiz</button></nav>
+<section id='p0'>
+<div class='prev'><canvas id='pv'></canvas><div class='pvf'><i class='dot'></i><span class='ar'>حالة هواء مثال</span><span class='en'>Example air state</span><code id='pvt'>30 °C / 50% RH</code></div></div>
+<div class='eyebrow'>📈 <span class='ar'>أدوات هندسية</span><span class='en'>Engineering tools</span></div>
+<div class='big'><span class='ar'>مخطط سايكرومتري تفاعلي</span><span class='en'>Interactive psychrometric chart</span></div>
+<p><span class='ar'>احسب خصائص الهواء الرطب من أي خاصيتين معروفتين، ثم شاهد الحالة الناتجة على المخطط.</span><span class='en'>Calculate moist-air properties from any two known values, then see the resulting air state on the chart.</span></p>
+<span class='chip'>⏲ <b id='pchip'>1013.25 mbar</b></span>
+<div class='card'><div class='sh'><span>01</span> <b class='ar'>المدخلات</b><b class='en'>Inputs</b></div><p class='ar'>اختر خاصيتين معروفتين للهواء وأدخل قيمتيهما.</p><p class='en'>Choose two known properties of the air and enter their values.</p>
+<div class='fld'><label><span class='ar'>الخاصية الأولى</span><span class='en'>First property</span><select id='s1' onchange='onSel(1)'></select></label><div class='iw'><input id='a1' type='number' step='any' value='30'><em id='u1'>°C</em></div></div>
+<div class='fld'><label><span class='ar'>الخاصية الثانية</span><span class='en'>Second property</span><select id='s2' onchange='onSel(2)'></select></label><div class='iw'><input id='a2' type='number' step='any' value='50'><em id='u2'>%</em></div></div>
+<button class='go' onclick='go()'><span class='ar'>احسب وارسم ←</span><span class='en'>Calculate and plot →</span></button><div class='err' id='err'></div></div></section>
+<section id='p1'><div class="card"><div class='sh'><span>02</span> <b class='ar'>المدخلات</b><b class='en'>Quick inputs & pressure</b></div><div class="row">
+<label><span class='ar'>درجة حرارة الجفاف Tdb (°C)</span><span class='en'>Dry-bulb temperature Tdb (°C)</span><input id="t" type="number" step="0.1" value="30"></label>
+<label><span class='ar'>المعطى الثاني</span><span class='en'>Second input</span><select id="m"><option value="rh">Relative humidity RH (%)</option><option value="twb">Wet-bulb Twb (°C)</option><option value="tdp">Dew point Tdp (°C)</option><option value="w">Humidity ratio W (kg/kg)</option></select></label>
+<label><span id="vl">RH (%)</span><input id="v" type="number" step="0.001" value="50"></label>
+<label><span class='ar'>الضغط (kPa)</span><span class='en'>Pressure (kPa)</span><input id="p" type="number" step="0.01" value="101.325"></label>
+</div><small><span class='ar'>💡 أو اضغط/اسحب على المخطط لتحديد حالة الهواء مباشرة.</span><span class='en'>💡 Or tap/drag on the chart to set the air state directly.</span></small></div>
+<div class="card res" id="res"></div>
+<div class="card"><div class='sh'><span>03</span> <b class='ar'>المخطط</b><b class='en'>Chart</b></div><div class='tb'><button onclick='zoom(1.25)'>+</button><button onclick='zoom(0.8)'>−</button><button onclick='zoom(0)'>⟲</button></div><div id='wrap'><canvas id="c"></canvas></div><div class='lg'><span><i style='background:#666'></i>Dry-bulb</span><span><i style='background:#2a5fb0'></i>Humidity ratio</span><span><i style='background:#2e8b3a'></i>Wet-bulb</span><span><i style='background:#9a3b1f'></i>Enthalpy</span><span><i style='background:#6a3fb0'></i>Specific volume</span><span><i style='background:#2a7fc4'></i>Relative humidity</span><span><i style='background:#d98a1f'></i>Dew point</span><span><i style='background:#111'></i>Saturation</span></div></div>
+</section>
+<section id='p2'><div class='ar'><div class='card'><h2>ما هو المخطط السايكرومتري؟</h2><p>رسم بياني يمثل خصائص الهواء الرطب (هواء + بخار ماء) عند ضغط ثابت (هنا 101.325 kPa). أي نقطة على المخطط تمثل حالة هواء كاملة، ومعرفة خاصيتين مستقلتين تكفي لتحديد كل الخصائص الباقية.</p></div>
+<div class='card'><h2>المحاور</h2><ul><li><b>المحور الأفقي:</b> درجة حرارة الجفاف Tdb (°C) من −10 إلى 60، وخطوطها عمودية.</li><li><b>المحور الأيمن:</b> نسبة الرطوبة W (kg ماء / kg هواء جاف) من 0 إلى 0.030، وخطوطها أفقية.</li></ul></div>
+<div class='card'><h2>عوائل الخطوط</h2><ul><li><b>منحنى التشبع (الأسود):</b> RH = 100%، الحد الأعلى لما يحمله الهواء من بخار.</li><li><b>RH (أزرق فاتح):</b> منحنيات من 10% إلى 90%.</li><li><b>Twb (أخضر):</b> خطوط مائلة؛ ما يقرؤه المحرار المبلل.</li><li><b>h (بني):</b> خطوط مائلة موازية تقريباً لخطوط Twb، بوحدة kJ/kg هواء جاف.</li><li><b>v (بنفسجي):</b> الحجم النوعي m³/kg، خطوط شبه عمودية مائلة.</li><li><b>Tdp (برتقالي):</b> تُقرأ أفقياً من النقطة حتى منحنى التشبع.</li><li><b>انحراف الانثالبي Δh (أسود متقطع):</b> تصحيح صغير للقراءة الدقيقة للانثالبي، Δh = −4.186·Twb·(Ws* − W).</li></ul></div>
+<div class='card'><h2>كيف تقرأ نقطة؟ (مثال)</h2><ol><li>النقطة: Tdb = 30°C وRH = 50%.</li><li>انزل عمودياً: Tdb = 30. اذهب أفقياً يميناً: W ≈ 0.0134 kg/kg.</li><li>اذهب أفقياً يساراً حتى منحنى التشبع: Tdp ≈ 18.4°C.</li><li>اتبع الخط الأخضر المائل إلى منحنى التشبع: Twb ≈ 22°C.</li><li>من الخطوط البنية: h ≈ 64 kJ/kg، ومن البنفسجية: v ≈ 0.877 m³/kg.</li></ol><p>الحاسبة بالصفحة الأولى تعطيك نفس النتائج وتعرضها في صندوق فوق النقطة.</p></div></div><div class='en'><div class='card'><h2>What is a psychrometric chart?</h2><p>A graph of the properties of moist air (air + water vapour) at constant pressure (here 101.325 kPa). Every point is a complete air state, and any two independent properties are enough to fix all the others.</p></div><div class='card'><h2>Axes</h2><ul><li><b>Horizontal axis:</b> dry-bulb temperature Tdb (°C), from −10 to 60; its lines are vertical.</li><li><b>Right axis:</b> humidity ratio W (kg water / kg dry air), 0 to 0.030; its lines are horizontal.</li></ul></div><div class='card'><h2>Line families</h2><ul><li><b>Saturation curve (black):</b> RH = 100%, the most vapour the air can hold.</li><li><b>RH (light blue):</b> curves from 10% to 90%.</li><li><b>Twb (green):</b> sloping lines, what a wet-bulb thermometer reads.</li><li><b>h (brown):</b> sloping lines, almost parallel to Twb lines, in kJ/kg dry air.</li><li><b>v (purple):</b> specific volume in m³/kg, steep sloping lines.</li><li><b>Tdp (orange):</b> read horizontally from the point to the saturation curve.</li><li><b>Enthalpy deviation Δh (dashed black):</b> a small correction for precise enthalpy, Δh = −4.186·Twb·(Ws* − W).</li></ul></div><div class='card'><h2>Reading a point (example)</h2><ol><li>The point: Tdb = 30°C and RH = 50%.</li><li>Go down vertically: Tdb = 30. Go right horizontally: W ≈ 0.0134 kg/kg.</li><li>Go left horizontally to the saturation curve: Tdp ≈ 18.4°C.</li><li>Follow the green sloping line to saturation: Twb ≈ 22°C.</li><li>From the brown lines: h ≈ 64 kJ/kg; from the purple lines: v ≈ 0.877 m³/kg.</li></ol><p>The calculator on the first tab gives the same results and shows them in a box above the point.</p></div></div></section>
+<section id='p3'><div class='ar'><div class='card'><h2>المعادلات المستخدمة</h2><p>ضغط التشبع (Hyland–Wexler، T بالكلفن):</p><div class='eq'>ln pws = C8/T + C9 + C10·T + C11·T² + C12·T³ + C13·ln T   (T ≥ 0°C)</div><p>نسبة الرطوبة والرطوبة النسبية:</p><div class='eq'>W = 0.621945 · pv / (P − pv)
+RH = pv / pws(Tdb)</div><p>الانثالبي والحجم النوعي والكثافة:</p><div class='eq'>h = 1.006·T + W·(2501 + 1.86·T)      [kJ/kg]
+v = 0.287042·(T+273.15)·(1+1.607858·W)/P   [m³/kg]
+ρ = (1 + W) / v</div><p>الرطبة (Twb): تُحل عددياً من التوازن:</p><div class='eq'>W = [(2501 − 2.326·Twb)·Ws(Twb) − 1.006·(T − Twb)] / (2501 + 1.86·T − 4.186·Twb)</div><p>نقطة الندى: درجة الحرارة التي يكون عندها pws = pv.</p></div></div><div class='en'><div class='card'><h2>Equations used</h2><p>Saturation pressure (Hyland–Wexler, T in kelvin):</p><div class='eq'>ln pws = C8/T + C9 + C10·T + C11·T² + C12·T³ + C13·ln T   (T ≥ 0°C)</div><p>Humidity ratio and relative humidity:</p><div class='eq'>W = 0.621945 · pv / (P − pv)
+RH = pv / pws(Tdb)</div><p>Enthalpy, specific volume and density:</p><div class='eq'>h = 1.006·T + W·(2501 + 1.86·T)      [kJ/kg]
+v = 0.287042·(T+273.15)·(1+1.607858·W)/P   [m³/kg]
+ρ = (1 + W) / v</div><p>Wet-bulb (Twb) is solved numerically from the balance:</p><div class='eq'>W = [(2501 − 2.326·Twb)·Ws(Twb) − 1.006·(T − Twb)] / (2501 + 1.86·T − 4.186·Twb)</div><p>Dew point: the temperature at which pws = pv.</p></div></div></section>
+<section id='p4'><div class='ar'><div class='card'><h2>العمليات على المخطط</h2><ul><li><b>تسخين جاف:</b> خط أفقي نحو اليمين (W ثابتة، RH تقل). مثل مسخّنات الهواء قبل المجفف.</li><li><b>تبريد جاف:</b> أفقي نحو اليسار حتى منحنى التشبع (نقطة الندى).</li><li><b>تبريد وإزالة رطوبة:</b> يتبع منحنى التشبع بعد الندى؛ يتكثف الماء (ملفات التبريد).</li><li><b>ترطيب أديباتي / تجفيف بالهواء:</b> يتحرك تقريباً على خط Twb ثابت؛ ينخفض Tdb وترتفع W (المجففات، التبريد التبخيري).</li><li><b>خلط تيارين:</b> النقطة الناتجة على الخط المستقيم بين النقطتين وفق نسبة الكتل.</li><li><b>برج التبريد:</b> الهواء الخارج قريب من التشبع، وأقل درجة يبرد إليها الماء تقارب Twb للهواء الداخل.</li></ul></div>
+<div class='card'><h2>حسابات هندسية سريعة</h2><div class='eq'>ماء متبخر = ṁ(هواء جاف) · (W2 − W1)
+حمل حراري  Q = ṁ(هواء جاف) · (h2 − h1)
+ṁ(هواء جاف) = Q̇حجمي / v</div><p>مثال: مجفف يدخله هواء W1 = 0.010 ويخرج W2 = 0.020 بتدفق 2 kg/s هواء جاف، فالماء المتبخر = 2 × 0.010 = 0.02 kg/s.</p></div></div><div class='en'><div class='card'><h2>Processes on the chart</h2><ul><li><b>Sensible heating:</b> horizontal line to the right (W constant, RH falls), e.g. air heaters before a dryer.</li><li><b>Sensible cooling:</b> horizontal line to the left until the saturation curve (the dew point).</li><li><b>Cooling and dehumidification:</b> follows the saturation curve below the dew point; water condenses (cooling coils).</li><li><b>Adiabatic humidification / evaporative cooling:</b> moves roughly along a constant-Twb line; Tdb falls and W rises (dryers, evaporative coolers).</li><li><b>Mixing two streams:</b> the result lies on the straight line between the two points, split by the mass ratio.</li><li><b>Cooling tower:</b> exit air is near saturation, and the coldest water temperature approaches the inlet-air Twb.</li></ul></div><div class='card'><h2>Quick engineering calculations</h2><div class='eq'>Water evaporated = m(dry air) · (W2 − W1)
+Heat load  Q = m(dry air) · (h2 − h1)
+m(dry air) = volumetric flow / v</div><p>Example: a dryer takes in air at W1 = 0.010 and exhausts it at W2 = 0.020 with 2 kg/s of dry air, so water evaporated = 2 × 0.010 = 0.02 kg/s.</p></div></div></section>
+<section id='p5'>
+<div class='card'><div class='sh'><span>EX</span><b>Example 1.22 — Psychrometric chart</b></div><p class='prob'>Humid air at 28°C has a dew point of 8°C. Using the psychrometric chart provided, determine the following: relative humidity, absolute humidity, wet-bulb temperature, dry-bulb temperature, humid volume, specific enthalpy, mass of air that contains 2 kg of water, and volume occupied by air that contains 2 kg of water.</p></div>
+<div class='card'><h2>How the answer is read from the chart</h2><canvas id='ex'></canvas><div class='steps'><button onclick='exStep(-1)'>← Back</button><button onclick='exStep(1)'>Next →</button></div><div id='exText' class='stepbox'></div></div>
+<div class='card'><h2>Solution summary</h2><table class='tbl'><thead><tr><th>Quantity</th><th>From the chart</th><th>Exact (equations)</th></tr></thead><tbody id='exTbl'></tbody></table></div>
+<div class='card'><h2>Mass and volume for 2 kg of water</h2><div class='eq'>W = 0.00666 kg water / kg dry air
+m(dry air) = 2 / 0.00666 ≈ 300.5 kg dry air
+m(humid air) = 300.5 × (1 + 0.00666) ≈ 302.5 kg
+V = m(dry air) × v = 300.5 × 0.862 ≈ 259 m³</div><div class='steps'><button onclick='showEx(28,Wp(pws(8),101.325))'>Open this state in the calculator</button></div></div>
+</section>
+<section id='p6'><div class='card'><div class='sh'><span>Q</span><b>Practice quiz</b></div><p>Random problems like Example 1.22: two properties fix the air state, you find the unknown. Pick a mode:</p><div class='steps'><button id='mMc' onclick='setMode(0)'>Multiple choice</button><button id='mNum' onclick='setMode(1)'>Type the answer</button><button onclick='newQuiz()'>New quiz ⟳</button></div><div class='bar'><i id='qbar'></i></div><div id='qbox'></div></div></section>
+<footer><span class='ar'>© 2026 محسن عباس · الهندسة الكيميائية · الحاسبة السايكرومترية</span><span class='en'>© 2026 Mhassan Abbas · Chemical Engineering · Psychrometric Calculator</span></footer>
+<script>
+const $=id=>document.getElementById(id);
+const K=273.15;
+function pws(t){const T=t+K;let l;
+ if(t>=0)l=-5.8002206e3/T+1.3914993-4.8640239e-2*T+4.1764768e-5*T*T-1.4452093e-8*T**3+6.5459673*Math.log(T);
+ else l=-5.6745359e3/T+6.3925247-9.677843e-3*T+6.2215701e-7*T*T+2.0747825e-9*T**3-9.484024e-13*T**4+4.1635019*Math.log(T);
+ return Math.exp(l)/1000}
+const Wp=(pv,P)=>0.621945*pv/(P-pv);
+const Ws=(t,P)=>Wp(pws(t),P);
+function Wtw(T,Tw,P){const s=Ws(Tw,P);let n,d;
+ if(Tw>=0){n=(2501-2.326*Tw)*s-1.006*(T-Tw);d=2501+1.86*T-4.186*Tw}
+ else{n=(2830-0.24*Tw)*s-1.006*(T-Tw);d=2830+1.86*T-2.1*Tw}
+ return n/d}
+const H=(T,W)=>1.006*T+W*(2501+1.86*T);
+const V=(T,W,P)=>0.287042*(T+K)*(1+1.607858*W)/P;
+function bis(f,lo,hi){for(let i=0;i<60;i++){const m=(lo+hi)/2;f(m)<0?lo=m:hi=m}return(lo+hi)/2}
+function props(T,W,P){const pv=W*P/(0.621945+W);
+ const tdp=bis(x=>pws(x)-pv,-60,T);
+ const twb=bis(x=>Wtw(T,x,P)-W,-40,T);
+ return{T,W,pv,rh:100*pv/pws(T),h:H(T,W),v:V(T,W,P),tdp,twb,rho:(1+W)/V(T,W,P),Ws:Ws(T,P)}}
+let st={T:30,W:0.0134};
+function fromInputs(){const T=+$('t').value,P=+$('p').value,m=$('m').value,x=+$('v').value;let W;
+ if(m==='rh')W=Wp(x/100*pws(T),P);
+ else if(m==='tdp')W=Wp(pws(x),P);
+ else if(m==='twb')W=Wtw(T,x,P);
+ else W=x;
+ const mx=Ws(T,P);if(!(W>=0))W=0;if(W>mx)W=mx;st={T,W}}
+const def={rh:[50,1,'RH (%)'],twb:[20,.1,'Twb (°C)'],tdp:[15,.1,'Tdp (°C)'],w:[0.012,.0005,'W (kg/kg)']};
+$('m').onchange=()=>{const d=def[$('m').value];$('v').value=d[0];$('v').step=d[1];$('vl').textContent=d[2];upd()};
+['t','v','p'].forEach(i=>$(i).oninput=upd);
+function upd(){fromInputs();show();draw()}
+function show(){const P=+$('p').value,r=props(st.T,st.W,P);
+ const L=[['Tdb',r.T.toFixed(2)+' °C'],[(en?'Twb wet-bulb':'Twb الرطبة'),r.twb.toFixed(2)+' °C'],[(en?'Tdp dew point':'Tdp الندى'),r.tdp.toFixed(2)+' °C'],['RH',r.rh.toFixed(1)+' %'],['W',r.W.toFixed(5)+' kg/kg'],[(en?'h enthalpy':'h الانثالبي'),r.h.toFixed(2)+' kJ/kg'],[(en?'v specific volume':'v الحجم النوعي'),r.v.toFixed(4)+' m³/kg'],[(en?'Density ρ':'الكثافة ρ'),r.rho.toFixed(4)+' kg/m³'],[(en?'pv vapour pressure':'pv ضغط البخار'),r.pv.toFixed(3)+' kPa'],[(en?'Ws at saturation':'Ws عند التشبع'),r.Ws.toFixed(5)]];
+ $('res').innerHTML=L.map(a=>`<div>${a[0]}<b>${a[1]}</b></div>`).join('')}
+const cv=$('c'),cx=cv.getContext('2d');
+const T0=-10,T1=60,W1=0.03,ML=12,MR=52,MT=10,MB=26;let w,h;
+const X=t=>ML+(t-T0)/(T1-T0)*(w-ML-MR), Y=u=>h-MB-u/W1*(h-MT-MB);
+const iT=x=>T0+(x-ML)/(w-ML-MR)*(T1-T0), iW=y=>(h-MB-y)/(h-MT-MB)*W1;
+function draw(){const dpr=devicePixelRatio||1;w=cv.clientWidth;h=Math.round(w*0.7);
+ cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';cx.setTransform(dpr,0,0,dpr,0,0);
+ const cs=getComputedStyle(document.documentElement),fg=cs.getPropertyValue('--fg'),gr=cs.getPropertyValue('--grid'),ac=cs.getPropertyValue('--acc').trim();
+ const P=+$('p').value||101.325;cx.clearRect(0,0,w,h);cx.font='600 10px Montserrat,sans-serif';
+ cx.strokeStyle=gr;cx.lineWidth=1;cx.fillStyle=fg;
+ for(let t=T0;t<=T1;t+=5){cx.beginPath();cx.moveTo(X(t),Y(0));cx.lineTo(X(t),Y(W1));cx.stroke();cx.textAlign='center';cx.fillText(t,X(t),h-MB+12)}
+ for(let u=0;u<=W1+1e-9;u+=0.005){cx.beginPath();cx.moveTo(X(T0),Y(u));cx.lineTo(X(T1),Y(u));cx.stroke();cx.textAlign='left';cx.fillText(u.toFixed(3),X(T1)+4,Y(u)+3)}
+ cx.textAlign='center';cx.fillText('Tdb (°C)',(X(T0)+X(T1))/2,h-2);
+ cx.save();cx.beginPath();cx.rect(X(T0),Y(W1),X(T1)-X(T0),Y(0)-Y(W1));cx.clip();
+ // enthalpy
+ cx.strokeStyle='#9a3b1f';cx.lineWidth=.8;
+ for(let hh=-10;hh<=140;hh+=10){cx.beginPath();let on=false;
+  for(let t=T0;t<=T1;t+=.5){const u=(hh-1.006*t)/(2501+1.86*t);if(u<0||u>Ws(t,P)+1e-6){on=false;continue}
+   on?cx.lineTo(X(t),Y(u)):cx.moveTo(X(t),Y(u));on=true}cx.stroke()}
+ // wet bulb
+ cx.strokeStyle='#2e8b3a';
+ for(let tw=-10;tw<=30;tw+=5){cx.beginPath();for(let t=tw;t<=T1;t+=2){const u=Wtw(t,tw,P);if(u<0)break;t===tw?cx.moveTo(X(t),Y(u)):cx.lineTo(X(t),Y(u))}cx.stroke()}
+ // RH
+ for(let r=10;r<=100;r+=10){cx.strokeStyle=r===100?fg:'#2a7fc4';cx.lineWidth=r===100?2.2:.9;cx.beginPath();let on=false;
+  for(let t=T0;t<=T1;t+=.5){const pv=r/100*pws(t);if(pv>=P)continue;const u=Wp(pv,P);on?cx.lineTo(X(t),Y(u)):cx.moveTo(X(t),Y(u));on=true}cx.stroke();
+  if(r<100){const t=48,u=Wp(r/100*pws(t),P);cx.fillStyle='#2a7fc4';cx.textAlign='center';cx.fillText(r+'%',X(t),Y(u)-3)}}
+ // current point
+ const r=props(st.T,st.W,P);cx.setLineDash([4,3]);cx.strokeStyle=ac;cx.lineWidth=1.2;
+ cx.beginPath();cx.moveTo(X(r.T),Y(0));cx.lineTo(X(r.T),Y(r.W));cx.lineTo(X(T1),Y(r.W));
+ cx.moveTo(X(r.tdp),Y(r.W));cx.lineTo(X(r.T),Y(r.W));cx.stroke();cx.setLineDash([]);
+ cx.strokeStyle='#2e8b3a';cx.lineWidth=2;cx.beginPath();cx.moveTo(X(r.twb),Y(Ws(r.twb,P)));cx.lineTo(X(r.T),Y(r.W));cx.stroke();
+ cx.fillStyle=ac;cx.beginPath();cx.arc(X(r.T),Y(r.W),5,0,7);cx.fill();
+ cx.beginPath();cx.arc(X(r.tdp),Y(r.W),3.5,0,7);cx.fill();
+ cx.restore();drawExtra(r,P);
+ cx.fillStyle='#9a3b1f';cx.textAlign='left';cx.fillText((en?'h (kJ/kg): brown lines, every 10':'h (kJ/kg): خطوط بنية كل 10'),ML+4,MT+12);
+ cx.fillStyle='#2e8b3a';cx.fillText((en?'Twb: green lines, every 5°C':'Twb: خطوط خضراء كل 5°C'),ML+4,MT+24);
+ cx.fillStyle='#2a7fc4';cx.fillText((en?'RH: blue curves':'RH: منحنيات زرقاء'),ML+4,MT+36)}
+function pick(e){const b=cv.getBoundingClientRect(),P=+$('p').value;
+ const T=Math.min(T1,Math.max(T0,iT(e.clientX-b.left)));let u=Math.max(0,iW(e.clientY-b.top));u=Math.min(u,Ws(T,P));
+ st={T,W:u};$('t').value=T.toFixed(1);$('m').value='w';$('vl').textContent=def.w[2];$('v').step=.0005;$('v').value=u.toFixed(5);show();draw()}
+let dn=false;cv.onpointerdown=e=>{dn=true;pick(e)};cv.onpointermove=e=>{if(dn)pick(e)};addEventListener('pointerup',()=>dn=false);
+let z=1;function zoom(f){z=f?Math.min(4,Math.max(1,z*f)):1;cv.style.width=z*100+'%';draw()}
+function tab(n){document.querySelectorAll('section').forEach(s=>s.style.display=s.id==='p'+n?'block':'none');document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('on',i==n));if(n==1)draw()}
+function drawExtra(r,P){const cs=getComputedStyle(document.documentElement),fg=cs.getPropertyValue('--fg'),cd=cs.getPropertyValue('--card'),ac=cs.getPropertyValue('--acc').trim();
+ cx.save();cx.beginPath();cx.rect(X(T0),Y(W1),X(T1)-X(T0),Y(0)-Y(W1));cx.clip();cx.strokeStyle='#6a3fb0';cx.lineWidth=1.1;
+ for(let v=.75;v<=.951;v+=.05){cx.beginPath();let on=false;for(let t=T0;t<=T1;t+=1){const u=(v*P/(0.287042*(t+K))-1)/1.607858;if(u<0||u>Ws(t,P)){on=false;continue}on?cx.lineTo(X(t),Y(u)):cx.moveTo(X(t),Y(u));on=true}cx.stroke()}
+ cx.fillStyle='#d98a1f';cx.beginPath();cx.arc(X(r.tdp),Y(r.W),4,0,7);cx.fill();cx.restore();
+ const L=['Tdb = '+r.T.toFixed(1)+' °C   Twb = '+r.twb.toFixed(1),'RH = '+r.rh.toFixed(1)+' %   Tdp = '+r.tdp.toFixed(1),'W = '+r.W.toFixed(5)+' kg/kg','h = '+r.h.toFixed(1)+' kJ/kg','v = '+r.v.toFixed(3)+' m³/kg'];
+ const bw=170,bh=70;let tx=X(r.T)+12,ty=Y(r.W)-bh-12;if(tx+bw>w-MR)tx=X(r.T)-bw-12;if(ty<MT)ty=Y(r.W)+12;
+ cx.fillStyle=cd;cx.strokeStyle=ac;cx.lineWidth=1.2;cx.beginPath();cx.roundRect(tx,ty,bw,bh,6);cx.fill();cx.stroke();
+ cx.fillStyle=fg;cx.textAlign='left';cx.font='700 10px Montserrat,sans-serif';L.forEach((s,i)=>cx.fillText(s,tx+8,ty+16+i*13))}
+let en=true;
+function setLang(){en=!en;document.body.classList.toggle('xen',en);document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';
+ const o=en?['Relative humidity RH (%)','Wet-bulb Twb (°C)','Dew point Tdp (°C)','Humidity ratio W (kg/kg)']:['الرطوبة النسبية RH (%)','الرطبة Twb (°C)','نقطة الندى Tdp (°C)','نسبة الرطوبة W (kg/kg)'];
+ [...$('m').options].forEach((x,i)=>x.textContent=o[i]);fillSel();show();draw()}
+const PR=[['t','Dry-bulb temperature','درجة حرارة الجفاف','°C',30],['twb','Wet-bulb temperature','درجة حرارة الرطبة','°C',20],['rh','Relative humidity','الرطوبة النسبية','%',50],['w','Humidity ratio','نسبة الرطوبة','kg/kg',0.012],['tdp','Dew point','نقطة الندى','°C',15],['h','Specific enthalpy','الانثالبي النوعي','kJ/kg',60],['v','Specific volume','الحجم النوعي','m³/kg',0.88]];
+function units(){[1,2].forEach(i=>{$('u'+i).textContent=PR.find(x=>x[0]===$('s'+i).value)[3]})}
+function fillSel(){[['s1','t'],['s2','rh']].forEach(a=>{const s=$(a[0]),cur=s.value||a[1];s.innerHTML=PR.map(p=>`<option value='${p[0]}'>${en?p[1]:p[2]}</option>`).join('');s.value=cur});units()}
+function onSel(i){$('a'+i).value=PR.find(x=>x[0]===$('s'+i).value)[4];units()}
+const WF={rh:(T,x,P)=>Wp(x/100*pws(T),P),tdp:(T,x,P)=>Wp(pws(x),P),w:(T,x)=>x,h:(T,x)=>(x-1.006*T)/(2501+1.86*T),v:(T,x,P)=>(x*P/(0.287042*(T+K))-1)/1.607858,twb:(T,x,P)=>x<=T?Wtw(T,x,P):NaN};
+function Wat(k,T,x,P){const W=WF[k](T,x,P);return(W>=-1e-9&&W<=Ws(T,P)+1e-9)?Math.max(0,W):NaN}
+function solve(k1,a,k2,b,P){
+ if(k1==='t'||k2==='t'){const f=k1==='t',T=f?a:b,W=Wat(f?k2:k1,T,f?b:a,P);return isNaN(W)?null:{T,W}}
+ const g=T=>Wat(k1,T,a,P)-Wat(k2,T,b,P);let prev=null;
+ for(let T=-10;T<=60.001;T+=.25){const d=g(T);if(isNaN(d)){prev=null;continue}
+  if(prev&&prev.d*d<=0){let lo=prev.T,hi=T,dl=prev.d;for(let i=0;i<50;i++){const m=(lo+hi)/2,dm=g(m);if(isNaN(dm))break;if(dl*dm<=0)hi=m;else{lo=m;dl=dm}}
+   const Tm=(lo+hi)/2,W=Wat(k1,Tm,a,P);return isNaN(W)?null:{T:Tm,W}}
+  prev={T,d}}
+ return null}
+function go(){const P=+$('p').value||101.325,k1=$('s1').value,k2=$('s2').value,e=$('err');e.textContent='';
+ if(k1===k2){e.textContent=en?'Choose two different properties.':'اختر خاصيتين مختلفتين.';return}
+ const s=solve(k1,+$('a1').value,k2,+$('a2').value,P);
+ if(!s){e.textContent=en?'No valid air state for these values.':'لا توجد حالة هواء صالحة لهذه القيم.';return}
+ $('pchip').textContent=(P*10).toFixed(2)+' mbar';
+ $('t').value=s.T.toFixed(2);$('m').value='w';$('vl').textContent=def.w[2];$('v').step=.0005;$('v').value=s.W.toFixed(5);upd();tab(1);scrollTo(0,0)}
+const bg=$('bg'),bx=bg.getContext('2d'),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ps=[];for(let i=0;i<48;i++)ps.push({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.00006,vy:(Math.random()-.5)*.00006,r:2+Math.random()*4});
+function drawPv(ts){const c=$('pv'),W=c.clientWidth;if(!W)return;const dpr=devicePixelRatio||1,H=120;if(c.width!==Math.round(W*dpr)){c.width=W*dpr;c.height=H*dpr}
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const x=t=>10+(t+10)/70*(W-20),y=u=>H-12-u/0.03*(H-22);
+ for(let r=10;r<=100;r+=10){g.strokeStyle=r===100?'#67e8f9':'rgba(125,211,252,.3)';g.lineWidth=r===100?2:1;g.beginPath();let on=0;for(let t=-10;t<=60;t+=1.5){const pv=r/100*pws(t);if(pv>=101.3)continue;const u=Wp(pv,101.325);on?g.lineTo(x(t),y(u)):g.moveTo(x(t),y(u));on=1}g.stroke()}
+ const t=red?30:12+36*(.5+.5*Math.sin(ts/1800)),u=Wp(.5*pws(t),101.325),gr=g.createRadialGradient(x(t),y(u),0,x(t),y(u),16);
+ gr.addColorStop(0,'rgba(34,211,238,.8)');gr.addColorStop(1,'rgba(34,211,238,0)');g.fillStyle=gr;g.beginPath();g.arc(x(t),y(u),16,0,7);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.arc(x(t),y(u),3.5,0,7);g.fill();
+ const s=t.toFixed(0)+' °C / 50% RH',e=$('pvt');if(e.textContent!==s)e.textContent=s}
+function loop(ts){const dpr=devicePixelRatio||1,W=innerWidth,H=innerHeight;if(bg.width!==Math.round(W*dpr)||bg.height!==Math.round(H*dpr)){bg.width=W*dpr;bg.height=H*dpr}
+ bx.setTransform(dpr,0,0,dpr,0,0);bx.clearRect(0,0,W,H);
+ if(!red)ps.forEach(p=>{p.x+=p.vx*16;p.y+=p.vy*16;if(p.x<0||p.x>1)p.vx*=-1;if(p.y<0||p.y>1)p.vy*=-1});
+ for(let i=0;i<ps.length;i++){const a=ps[i];for(let j=i+1;j<ps.length;j++){const b=ps[j],d=Math.hypot((a.x-b.x)*W,(a.y-b.y)*H);if(d<120){bx.strokeStyle='rgba(109,94,252,'+(.22*(1-d/120))+')';bx.beginPath();bx.moveTo(a.x*W,a.y*H);bx.lineTo(b.x*W,b.y*H);bx.stroke()}}
+  bx.fillStyle=i%3?'rgba(109,94,252,.28)':'rgba(34,211,238,.35)';bx.beginPath();bx.arc(a.x*W,a.y*H,a.r,0,7);bx.fill()}
+ drawPv(ts);if(!red)requestAnimationFrame(loop)}
+function tab(n){const s=$('p'+n);if(s)s.scrollIntoView({behavior:'smooth',block:'start'})}
+let exS=0;
+const EXT=['Known: Tdb = 28 °C and dew point = 8 °C. Any two independent properties fix the air state, so the point can be located. Press Next.','1) Dry-bulb: find 28 °C on the horizontal axis and draw a vertical line upward (red dashed).','2) Dew point: on the saturation curve (100% RH) find 8 °C, then go horizontally right until you meet the 28 °C line (orange). That crossing is the air state.','3) Absolute humidity: continue horizontally to the right axis: W ≈ 0.0067 kg water / kg dry air.','4) Relative humidity: the blue RH curve through the point lies between 20% and 30%: RH ≈ 28 %.','5) Wet-bulb: follow the green sloping line through the point up-left to the saturation curve: Twb ≈ 16 °C.','6) Enthalpy: follow the brown line through the point (parallel to the wet-bulb lines) to the enthalpy scale: h ≈ 45 kJ/kg dry air.','7) Humid volume: the purple line through the point sits between 0.85 and 0.90: v ≈ 0.86 m³/kg dry air.'];
+function exStep(d){exS=Math.min(7,Math.max(0,exS+d));drawEx()}
+function drawEx(){const c=$('ex'),Wd=c.clientWidth;if(!Wd)return;const dpr=devicePixelRatio||1,Hh=Math.round(Wd*.78),P=101.325;c.width=Wd*dpr;c.height=Hh*dpr;c.style.height=Hh+'px';
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+ const L=34,R=46,Tp=10,B=26,mw=.02,x=t=>L+t/40*(Wd-L-R),y=u=>Hh-B-u/mw*(Hh-Tp-B);
+ const cs=getComputedStyle(document.documentElement),fg=cs.getPropertyValue('--fg'),gr=cs.getPropertyValue('--grid');
+ const W0=Wp(pws(8),P),S=props(28,W0,P),s=exS;
+ g.font='700 10px Montserrat,sans-serif';g.lineWidth=1;g.strokeStyle=gr;g.fillStyle=fg;
+ for(let t=0;t<=40;t+=5){g.beginPath();g.moveTo(x(t),y(0));g.lineTo(x(t),y(mw));g.stroke();g.textAlign='center';g.fillText(t,x(t),Hh-B+13)}
+ for(let u=0;u<=mw+1e-9;u+=.002){g.beginPath();g.moveTo(x(0),y(u));g.lineTo(x(40),y(u));g.stroke();g.textAlign='left';g.fillText(u.toFixed(3),x(40)+4,y(u)+3)}
+ g.textAlign='center';g.fillText('Dry-bulb temperature (°C)',(x(0)+x(40))/2,Hh-2);
+ const line=(fn,a,b,col,lw,dash)=>{g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();let on=0;for(let t=a;t<=b+1e-9;t+=.5){const u=fn(t);if(!(u>=0&&u<=mw*1.02&&u<=Ws(t,P)+1e-6)){on=0;continue}on?g.lineTo(x(t),y(u)):g.moveTo(x(t),y(u));on=1}g.stroke();g.setLineDash([])};
+ g.save();g.beginPath();g.rect(x(0),y(mw),x(40)-x(0),y(0)-y(mw));g.clip();
+ for(let tw=0;tw<=30;tw+=2)line(t=>t<tw?NaN:Wtw(t,tw,P),tw,40,'rgba(46,139,58,.35)',.7);
+ for(let hh=5;hh<=95;hh+=5)line(t=>(hh-1.006*t)/(2501+1.86*t),0,40,'rgba(154,59,31,.35)',.7);
+ for(let r=10;r<=90;r+=10)line(t=>{const pv=r/100*pws(t);return pv<P?Wp(pv,P):NaN},0,40,'rgba(42,127,196,.55)',.8);
+ line(t=>Ws(t,P),0,40,fg,2.4);
+ if(s>=1)line(t=>t===28?0:NaN,28,28,'#e11d48',1);
+ if(s>=1){g.strokeStyle='#e11d48';g.lineWidth=1.8;g.setLineDash([5,3]);g.beginPath();g.moveTo(x(28),y(0));g.lineTo(x(28),y(mw));g.stroke();g.setLineDash([])}
+ if(s>=2)line(t=>W0,8,28,'#d98a1f',2.6);
+ if(s>=3)line(t=>W0,28,40,'#e11d48',1.8,[5,3]);
+ if(s>=4)line(t=>{const pv=S.rh/100*pws(t);return pv<P?Wp(pv,P):NaN},0,40,'#1d6fd1',3);
+ if(s>=5)line(t=>Wtw(t,S.twb,P),S.twb,36,'#1f9d2e',3);
+ if(s>=6)line(t=>(S.h-1.006*t)/(2501+1.86*t),0,40,'#9a3b1f',3);
+ if(s>=7)line(t=>(S.v*P/(0.287042*(t+K))-1)/1.607858,0,40,'#7c3aed',3);
+ g.restore();
+ const dot=(t,u,col)=>{g.fillStyle=col;g.beginPath();g.arc(x(t),y(u),5,0,7);g.fill()};
+ g.textAlign='left';g.font='800 11px Montserrat,sans-serif';
+ if(s>=1){g.fillStyle='#e11d48';g.fillText('28 °C',x(28)+4,y(0)-6)}
+ if(s>=2){dot(8,Ws(8,P),'#d98a1f');g.fillStyle='#d98a1f';g.fillText('Tdp 8 °C',x(8)+7,y(Ws(8,P))-8);dot(28,W0,'#e11d48')}
+ if(s>=3){g.fillStyle='#e11d48';g.fillText('W ≈ '+W0.toFixed(4),x(29),y(W0)-8)}
+ if(s>=4){g.fillStyle='#1d6fd1';g.fillText('RH ≈ '+S.rh.toFixed(0)+'%',x(30),y(W0)+20)}
+ if(s>=5){dot(S.twb,Ws(S.twb,P),'#1f9d2e');g.fillStyle='#1f9d2e';g.textAlign='right';g.fillText('Twb ≈ '+S.twb.toFixed(0)+' °C',x(S.twb)-8,y(Ws(S.twb,P))-4)}
+ $('exText').innerHTML=EXT[s]+(s===7?'<br><b>Done.</b> Compare with the table below.':'')}
+function exInit(){const P=101.325,W=Wp(pws(8),P),r=props(28,W,P),m=2/W;
+ $('exTbl').innerHTML=[['Dry-bulb temperature','28 °C (given)','28.0 °C'],['Dew point','8 °C (given)','8.0 °C'],['Absolute humidity W','≈ 0.0067 kg/kg','`'+r.W.toFixed(5)+' kg/kg'],['Relative humidity','≈ 28 %',r.rh.toFixed(1)+' %'],['Wet-bulb temperature','≈ 16 °C',r.twb.toFixed(1)+' °C'],['Specific enthalpy','≈ 45 kJ/kg',r.h.toFixed(1)+' kJ/kg'],['Humid volume','≈ 0.86 m³/kg',r.v.toFixed(3)+' m³/kg'],['Dry air with 2 kg water','≈ 300 kg',m.toFixed(1)+' kg'],['Volume of that air','≈ 258 m³',(m*r.v).toFixed(1)+' m³']].map(a=>'<tr><td>'+a[0]+'</td><td>'+a[1]+'</td><td><b>'+a[2].replace('`','')+'</b></td></tr>').join('');drawEx()}
+const TG={rh:['relative humidity','%',1],w:['absolute humidity (humidity ratio)','kg/kg dry air',5],twb:['wet-bulb temperature','°C',1],tdp:['dew point','°C',1],h:['specific enthalpy','kJ/kg dry air',1],v:['humid volume','m³/kg dry air',3],mass:['mass of dry air that contains #X kg of water','kg',1],vol:['volume occupied by air that contains #X kg of water','m³',1]};
+const HOW={rh:'Mark the state point (vertical at Tdb meets the horizontal from the dew point), then read the blue RH curve through it.',w:'From the state point go horizontally to the right axis.',twb:'Follow the sloping green wet-bulb line through the point up to the saturation curve and read Twb there.',tdp:'From the state point go horizontally left to the saturation curve and read the temperature.',h:'Follow the brown enthalpy line through the point to the enthalpy scale beside the saturation curve.',v:'Interpolate between the purple specific-volume lines on either side of the point.',mass:'Read W on the right axis, then mass of dry air = water mass / W.',vol:'Read W and v from the chart: mass of dry air = water / W, then volume = mass × v.'};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function genQ(){const P=101.325;for(let n=0;n<300;n++){const T=rnd(10,20)*2,kd=rnd(0,2);let k,x,q;
+ if(kd===0){k='tdp';x=T-rnd(4,16);q='Humid air at '+T+' °C has a dew point of '+x+' °C.'}
+ else if(kd===1){k='rh';x=rnd(2,9)*10;q='Humid air at '+T+' °C has a relative humidity of '+x+' %.'}
+ else{k='twb';x=T-rnd(5,12);q='Humid air has a dry-bulb temperature of '+T+' °C and a wet-bulb temperature of '+x+' °C.'}
+ const W=Wat(k,T,x,P);if(isNaN(W)||W<=0)continue;
+ const r=props(T,W,P),pool=['rh','w','twb','tdp','h','v','mass','vol'].filter(a=>a!==k),t=pool[rnd(0,pool.length-1)],X=rnd(1,5);
+ const val=t==='rh'?r.rh:t==='w'?r.W:t==='mass'?X/r.W:t==='vol'?X/r.W*r.v:r[t];
+ const d=TG[t][2],unit=TG[t][1],lab=TG[t][0].replace('#X',X),ans=val.toFixed(d),set=new Set([ans]);let gd=0;
+ while(set.size<4&&gd++<80){const sg=Math.random()<.5?-1:1,o=unit==='°C'?val+sg*(2+Math.random()*5):val*(1+sg*(.12+Math.random()*.3));set.add(o.toFixed(d))}
+ return{T,W,r,t,q:q+' Using the psychrometric chart, determine the '+lab+'.',ans,unit,val,opts:[...set].sort(()=>Math.random()-.5)}}}
+let Q=[],qi=0,qs=0,qm=0,qd=false;
+function setMode(m){qm=m;$('mMc').classList.toggle('on',m===0);$('mNum').classList.toggle('on',m===1);newQuiz()}
+function newQuiz(){Q=[];while(Q.length<8)Q.push(genQ());qi=0;qs=0;qd=false;renderQ()}
+function renderQ(){$('qbar').style.width=(qi/Q.length*100)+'%';
+ if(qi>=Q.length){const m=qs>=7?'Excellent: you read the chart like an engineer!':qs>=5?'Good work. Review the steps in Example 1.22 and try again.':'Keep practising: re-read the chart steps in Example 1.22.';$('qbox').innerHTML='<h2>Score: '+qs+' / '+Q.length+'</h2><p>'+m+'</p>';return}
+ const q=Q[qi];qd=false;
+ $('qbox').innerHTML='<p class="qn">Question '+(qi+1)+' of '+Q.length+' · Score '+qs+'</p><p class="prob">'+q.q+'</p>'+(qm===0?'<div class="opt">'+q.opts.map((o,i)=>'<button onclick="qPick('+i+')">'+o+' '+q.unit+'</button>').join('')+'</div>':'<div class="iw"><input id="qa" type="number" step="any" placeholder="Your answer"><em>'+q.unit+'</em></div><button class="go" onclick="qChk()">Check answer</button>')+'<div id="fb"></div>'}
+function qEnd(ok){qd=true;const q=Q[qi],r=q.r;if(ok)qs++;
+ $('fb').innerHTML='<div class="fbk '+(ok?'good':'bad')+'"><b>'+(ok?'Correct ✓':'Not quite ✗')+'</b> Answer: <b>'+q.ans+' '+q.unit+'</b>.<br>'+HOW[q.t]+'<br><small>State: Tdb '+q.T+' °C, RH '+r.rh.toFixed(1)+' %, W '+r.W.toFixed(5)+', Twb '+r.twb.toFixed(1)+' °C, Tdp '+r.tdp.toFixed(1)+' °C, h '+r.h.toFixed(1)+' kJ/kg, v '+r.v.toFixed(3)+' m³/kg</small></div><div class="steps"><button onclick="showEx('+q.T+','+q.W+')">Show on chart</button><button onclick="qi++;renderQ()">'+(qi+1>=Q.length?'Finish':'Next →')+'</button></div>'}
+function qPick(i){if(qd)return;const q=Q[qi];document.querySelectorAll('.opt button').forEach((b,j)=>{if(q.opts[j]===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('no')});qEnd(q.opts[i]===q.ans)}
+function qChk(){if(qd)return;const q=Q[qi],v=parseFloat($('qa').value);if(isNaN(v))return;qEnd(q.unit==='°C'?Math.abs(v-q.val)<=.8:Math.abs(v-q.val)<=.04*Math.abs(q.val))}
+function showEx(T,W){$('t').value=T;$('m').value='w';$('vl').textContent=def.w[2];$('v').step=.0005;$('v').value=W.toFixed(5);upd();tab(1)}
+addEventListener('resize',()=>{draw();drawEx()});upd();fillSel();draw();loop(0);exInit();setMode(0);
+</script></body></html>
